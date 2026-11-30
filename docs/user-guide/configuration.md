@@ -8,7 +8,7 @@ Configuration is loaded from the target's location: a project directory uses its
 
 ### `fail-on-unknown`
 
-Whether the `check` command fails when a dependency has an undetectable license, as a TOML boolean (`true` or `false`). Default: `true`.
+Whether a dependency whose license can't be detected or classified fails the policy, as a TOML boolean (`true` or `false`). Default: `true`. It applies to `check`, which exits `2` when unknown licenses are the only problem, and to the policy verdict that `analyze` and `report` show (`policy_passed` in the JSON report). `check --no-fail-on-unknown` overrides it for `check` only.
 
 ### `policy`
 
