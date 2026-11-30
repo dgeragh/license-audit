@@ -95,14 +95,16 @@ Running on the `pre-push` stage (instead of every commit) keeps commits fast and
 Exit `2` is distinct from `1` so CI can treat undetected licenses differently from policy violations:
 
 ```bash
-uv run license-audit check
-ec=$?
+ec=0
+uv run license-audit check || ec=$?
 case $ec in
   0) ;;
-  1) echo "::error::License check failed"; exit 1 ;;
-  2) echo "::warning::Unknown licenses: resolve them in pyproject.toml"; exit 0 ;;
+  2) echo "::warning::Unknown licenses: resolve them in pyproject.toml" ;;
+  *) echo "::error::License check failed (exit $ec)"; exit 1 ;;
 esac
 ```
+
+`|| ec=$?` keeps a failing check from ending the script before the `case`, since CI shells stop at the first failing command (GitHub Actions runs `bash -e`). The catch-all arm fails the step on any other code, such as a process killed for running out of memory, instead of letting it pass.
 
 ## Different policies in separate jobs
 
