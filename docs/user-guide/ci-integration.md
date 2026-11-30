@@ -4,6 +4,10 @@
 
 It audits your installed environment, so install dependencies before running it. The examples below do this with `uv sync --locked`.
 
+license-audit itself needn't be one of those dependencies. Like other pipeline checks, it inspects the environment from outside: the examples run it with `uvx`, which fetches license-audit into an environment of its own and audits the project's `.venv`. That keeps license-audit's own dependencies out of the audit, and works for a project that supports a Python older than license-audit needs, where adding it as a dependency fails. Without uv, `pipx run license-audit check` does the same; point `--target` at your virtualenv if it isn't the project's `.venv`.
+
+An unpinned run isn't tied to a release, and a new release can change results (see [versioning and stability](../reference/versioning.md)), so pin the version where a run must be reproducible: `uvx license-audit@X.Y.Z check`.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -26,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
-      - run: uv run license-audit check
+      - run: uvx license-audit check
 ```
 
 This audits everything `uv sync` installs, dev tools included. To audit only what you ship, see [production dependencies only](#production-dependencies-only).
@@ -36,7 +40,7 @@ Show the compliance report as a PR job summary, even when `check` fails:
 ```yaml
       - name: Compliance summary
         if: always()
-        run: uv run license-audit report --format markdown >> $GITHUB_STEP_SUMMARY
+        run: uvx license-audit report --format markdown >> $GITHUB_STEP_SUMMARY
 ```
 
 Upload the compliance report and notices as build artifacts:
@@ -45,8 +49,8 @@ Upload the compliance report and notices as build artifacts:
       - name: Generate reports
         if: always()
         run: |
-          uv run license-audit report --output COMPLIANCE.md
-          uv run license-audit report --format notices --output THIRD_PARTY_NOTICES.md
+          uvx license-audit report --output COMPLIANCE.md
+          uvx license-audit report --format notices --output THIRD_PARTY_NOTICES.md
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -65,8 +69,8 @@ license-check:
     - pip install uv
     - uv sync --locked
   script:
-    - uv run license-audit report --format markdown --output compliance.md
-    - uv run license-audit check
+    - uvx license-audit report --format markdown --output compliance.md
+    - uvx license-audit check
   artifacts:
     when: always
     paths:
@@ -84,7 +88,7 @@ Catch violations locally before they reach CI. Add to `.pre-commit-config.yaml`:
   hooks:
     - id: license-audit
       name: license-audit
-      entry: uv run license-audit check
+      entry: uvx license-audit check
       language: system
       pass_filenames: false
       stages: [pre-push]
@@ -98,7 +102,7 @@ Exit `2` is distinct from `1` so CI can treat undetected licenses differently fr
 
 ```bash
 ec=0
-uv run license-audit check || ec=$?
+uvx license-audit check || ec=$?
 case $ec in
   0) ;;
   2) echo "::warning::Unknown licenses: resolve them in pyproject.toml" ;;
@@ -114,31 +118,31 @@ esac
 
 ```yaml
 - name: Strict permissive check
-  run: uv run license-audit --policy permissive check
+  run: uvx license-audit --policy permissive check
 
 - name: Allow weak copyleft
-  run: uv run license-audit --policy weak-copyleft check
+  run: uvx license-audit --policy weak-copyleft check
 ```
 
 Available levels: `permissive`, `weak-copyleft`, `strong-copyleft`, `network-copyleft`.
 
 ## Production dependencies only
 
-The examples on this page audit everything `uv sync` installs, development tools included, so a copyleft dev tool such as pylint (GPL-2.0-or-later) fails a permissive or weak-copyleft policy although you never ship it. To audit only your runtime dependencies, leave out the `dev` group and start license-audit with `uvx`, which audits the project's `.venv` as it stands, where `uv run` would sync it and install the `dev` group again:
+`uv sync` installs the `dev` group by default, so the examples on this page audit your development tools too: a copyleft dev tool such as pylint (GPL-2.0-or-later) fails a permissive or weak-copyleft policy although you never ship it. To audit only your runtime dependencies, leave the `dev` group out when you provision:
 
 ```yaml
       - run: uv sync --locked --no-dev
       - run: uvx license-audit check
 ```
 
-`uvx` installs license-audit on the fly, so it needn't be a project dependency. Pin the version (`uvx license-audit@X.Y.Z check`) where a run must be reproducible.
+Don't run license-audit through `uv run` here: it syncs the project first, which installs the `dev` group again.
 
 ## Adding a new dependency
 
 Typical flow when introducing a new package:
 
 1. `uv add <package>` (or edit `pyproject.toml` and `uv sync`).
-2. Run `uv run license-audit check` locally.
+2. Run `uvx license-audit check` locally.
 3. Handle the outcome:
    - **Exit 0**: commit and push.
    - **Exit 2 (unknown)**: the license couldn't be classified. When detection found no SPDX identifier, confirm the license and add an override; for a valid SPDX license the OSADL data doesn't cover, record your judgement instead:
@@ -158,9 +162,9 @@ Typical flow when introducing a new package:
 ## Check flags
 
 ```bash
-uv run license-audit check                        # default: fail on unknowns
-uv run license-audit check --no-fail-on-unknown   # tolerate unknowns (exit 0 if only unknowns; exit 1 if policy violations)
-uv run license-audit check --fail-on-unknown      # explicit opt-in
+uvx license-audit check                        # default: fail on unknowns
+uvx license-audit check --no-fail-on-unknown   # tolerate unknowns (exit 0 if only unknowns; exit 1 if policy violations)
+uvx license-audit check --fail-on-unknown      # explicit opt-in
 ```
 
 The flag overrides `fail-on-unknown` in `pyproject.toml`.

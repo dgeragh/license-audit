@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
-      - run: uv run license-audit check
+      - run: uvx license-audit check
 ```
 
 This audits development tools too; to audit only what you ship, see [production dependencies only](https://dgeragh.github.io/license-audit/latest/user-guide/ci-integration/#production-dependencies-only).
