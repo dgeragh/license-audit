@@ -100,6 +100,8 @@ jobs:
       - run: uv run license-audit check
 ```
 
+This audits development tools too; to audit only what you ship, see [production dependencies only](https://dgeragh.github.io/license-audit/latest/user-guide/ci-integration/#production-dependencies-only).
+
 Exit codes:
 
 | Code | Meaning |

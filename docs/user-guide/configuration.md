@@ -48,6 +48,15 @@ Packages whose license can't be detected or classified are governed by `fail-on-
 
 Selecting which dependency groups to audit happens when you provision: install only the groups you care about, then audit that environment. For example, `uv sync --no-dev` for a production-only audit, or `uv sync --all-groups` to include everything.
 
+After `uv sync --no-dev`, start license-audit with `uvx` rather than `uv run`. `uv run` syncs the project before it runs anything, which installs the `dev` group again, and `uv run --no-dev` leaves dev tools that are already installed in place. `uvx` runs license-audit from its own environment and audits the project's `.venv` as it stands:
+
+```bash
+uv sync --locked --no-dev
+uvx license-audit check
+```
+
+`uv sync --no-dev` uninstalls the dev tools from `.venv`; `uv sync` brings them back.
+
 ### `target`
 
 Default `--target` to use when none is supplied on the CLI. Relative paths resolve against the directory containing `pyproject.toml`.

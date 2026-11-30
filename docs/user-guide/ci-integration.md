@@ -29,6 +29,8 @@ jobs:
       - run: uv run license-audit check
 ```
 
+This audits everything `uv sync` installs, dev tools included. To audit only what you ship, see [production dependencies only](#production-dependencies-only).
+
 Show the compliance report as a PR job summary, even when `check` fails:
 
 ```yaml
@@ -115,6 +117,17 @@ esac
 ```
 
 Available levels: `permissive`, `weak-copyleft`, `strong-copyleft`, `network-copyleft`.
+
+## Production dependencies only
+
+The examples on this page audit everything `uv sync` installs, development tools included, so a copyleft dev tool such as pylint (GPL-2.0-or-later) fails a permissive or weak-copyleft policy although you never ship it. To audit only your runtime dependencies, leave out the `dev` group and start license-audit with `uvx`, which audits the project's `.venv` as it stands, where `uv run` would sync it and install the `dev` group again:
+
+```yaml
+      - run: uv sync --locked --no-dev
+      - run: uvx license-audit check
+```
+
+`uvx` installs license-audit on the fly, so it needn't be a project dependency. Pin the version (`uvx license-audit@X.Y.Z check`) where a run must be reproducible.
 
 ## Adding a new dependency
 
