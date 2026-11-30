@@ -65,13 +65,15 @@ license-check:
     - pip install uv
     - uv sync --locked
   script:
-    - uv run license-audit check
     - uv run license-audit report --format markdown --output compliance.md
+    - uv run license-audit check
   artifacts:
     when: always
     paths:
       - compliance.md
 ```
+
+The report comes first because a failing `check` ends the script, while `report` exits `0` whether or not the policy passes, so the artifact is there when you need it most.
 
 ## pre-commit hook
 
