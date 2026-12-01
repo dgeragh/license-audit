@@ -1,6 +1,6 @@
 # Commands
 
-license-audit provides the five commands detailed below. All commands accept the global flags `--target`, `--policy`, and `--config`; `refresh` takes no configuration and ignores them.
+license-audit provides the five commands detailed below. The global flags `--target`, `--policy`, and `--config` go before the command name (`license-audit --target .venv check`, not `license-audit check --target .venv`) and apply to every command; `refresh` takes no configuration and ignores them.
 
 ## `analyze`
 
@@ -67,7 +67,7 @@ The command writes to a platform-appropriate cache directory (resolved via `plat
 
 ## Global flags
 
-These apply to every command except `refresh`, which takes no input:
+These go before the command name, as in `license-audit --policy weak-copyleft check`, and apply to every command except `refresh`, which takes no input:
 
 | Flag | Purpose |
 |---|---|

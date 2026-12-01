@@ -8,7 +8,7 @@ Configuration is loaded from the target's location: a project directory uses its
 
 ### `fail-on-unknown`
 
-Whether the `check` command fails when a dependency has an undetectable license, as a TOML boolean (`true` or `false`). Default: `true`.
+Whether a dependency whose license can't be detected or classified fails the policy, as a TOML boolean (`true` or `false`). Default: `true`. It applies to `check`, which exits `2` when unknown licenses are the only problem, and to the policy verdict that `analyze` and `report` show (`policy_passed` in the JSON report). `check --no-fail-on-unknown` overrides it for `check` only.
 
 ### `policy`
 
@@ -47,6 +47,15 @@ Packages whose license can't be detected or classified are governed by `fail-on-
 ### Choosing dependency groups
 
 Selecting which dependency groups to audit happens when you provision: install only the groups you care about, then audit that environment. For example, `uv sync --no-dev` for a production-only audit, or `uv sync --all-groups` to include everything.
+
+After `uv sync --no-dev`, start license-audit with `uvx` rather than `uv run`. `uv run` syncs the project before it runs anything, which installs the `dev` group again, and `uv run --no-dev` leaves dev tools that are already installed in place. `uvx` runs license-audit from its own environment and audits the project's `.venv` as it stands:
+
+```bash
+uv sync --locked --no-dev
+uvx license-audit check
+```
+
+`uv sync --no-dev` uninstalls the dev tools from `.venv`; `uv sync` brings them back.
 
 ### `target`
 

@@ -20,29 +20,25 @@ license-audit tells you what license your project can use, flags incompatible co
 
 ## Installation
 
-```bash
-pip install license-audit
-```
-
-Or with [uv](https://docs.astral.sh/uv/):
+license-audit audits an environment you've already provisioned, so it doesn't need to be one of your project's dependencies. Run it with [uv](https://docs.astral.sh/uv/) as `uvx license-audit`, with no install step, or install it as a standalone tool:
 
 ```bash
-uv add license-audit --dev
+uv tool install license-audit   # or: pipx install license-audit
 ```
 
 ## Quickstart
 
-Provision your dependencies first, then run license-audit inside that environment:
+Provision your dependencies first, then run license-audit in the project:
 
 ```bash
 uv sync
-uv run license-audit analyze
+uvx license-audit analyze
 ```
 
-Or point it at an existing virtualenv:
+It audits the project's `.venv`. Point `--target` at another virtualenv to audit that instead:
 
 ```bash
-license-audit --target .venv analyze
+uvx license-audit --target path/to/venv analyze
 ```
 
 ```
@@ -97,8 +93,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
-      - run: uv run license-audit check
+      - run: uvx license-audit check
 ```
+
+This audits development tools too; to audit only what you ship, see [production dependencies only](https://dgeragh.github.io/license-audit/latest/user-guide/ci-integration/#production-dependencies-only).
 
 Exit codes:
 
