@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 (2026-11-30)
+
+### Added
+
+- Python 3.15 support
+- A CI guide section on auditing only production dependencies: provision with `uv sync --no-dev` and run license-audit with `uvx`, since `uv run` installs the `dev` group again
+
 ## 0.16.0 (2026-11-21)
 
 ### Fixed
